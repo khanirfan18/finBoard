@@ -1,109 +1,248 @@
-import { Link } from "react-router-dom";
-import { useEffect, useRef } from "react";
-import { isFinnyAuthorized } from "../../lib/finnyGating";
-import gatooGif from "../../assets/gatooo.webp";
-import finnnGif from "../../assets/finnn.gif";
+import { useContext, useEffect, useRef, useState } from "react";
+import { ArrowUp, X } from "lucide-react";
+import { DataContext } from "../../context/DataContext";
+import { useAuth } from "../../context/useAuth";
+import { supabase } from "../../lib/supabaseClient";
+import { buildFinnyContext } from "../../lib/finnyContext";
+import catIcon from "../../assets/icons8-cat-96.png";
 
-export default function FinnyPanel({ isOpen, onClose, user }) {
+const MAX_INPUT = 300;
+
+const SUGGESTIONS = [
+  "How much did I spend?",
+  "Top spending category?",
+  "How do I upload a CSV?",
+];
+
+const GREETING = "Hi, I'm Finny. I can answer quick questions about your FinBoard data and how to use the app.";
+
+// Messages live in component state only. Closing the panel or signing out
+// unmounts it, so nothing is saved to storage or a database.
+export default function FinnyPanel({ onClose, user }) {
+  const { transactions, currency } = useContext(DataContext);
+  const { session } = useAuth();
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const panelRef = useRef(null);
-  const authorized = isFinnyAuthorized(user);
+  const inputRef = useRef(null);
+  const endRef = useRef(null);
+  const extrasRef = useRef(null); // budgets + goals, fetched once per open
 
   useEffect(() => {
-    if (!isOpen) return;
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    inputRef.current?.focus();
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, loading, error]);
 
-    const handleClickOutside = (e) => {
-      if (panelRef.current && !panelRef.current.contains(e.target)) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("mousedown", handleClickOutside);
-    panelRef.current?.focus();
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) {
-    return null;
+  async function loadExtras() {
+    if (extrasRef.current) return extrasRef.current;
+    const [b, g] = await Promise.all([
+      supabase.from("budgets").select("category, amount").eq("user_id", user.id),
+      supabase.from("goals").select("name, target, saved_amount, deadline").eq("user_id", user.id),
+    ]);
+    extrasRef.current = { budgets: b.data || [], goals: g.data || [] };
+    return extrasRef.current;
   }
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Finny"
-    >
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        className="rounded-lg shadow-xl p-6 w-full max-w-sm mx-4 outline-none"
-        style={{
-          background: "var(--color-fin-surface, #14161a)",
-          border: "1px solid rgba(249, 115, 22, 0.15)",
-        }}
-      >
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="font-semibold text-lg">Finny</h2>
-          <button
-            onClick={onClose}
-            aria-label="Close Finny"
-            className="rounded-full p-1 opacity-70 hover:opacity-100 transition-opacity"
-          >
-            ✕
-          </button>
-        </div>
+  async function send(text) {
+    const content = text.trim().slice(0, MAX_INPUT);
+    if (!content || loading) return;
 
-        {!authorized ? (
-          <div className="flex flex-col items-center text-center gap-4 py-2">
-            <p className="font-medium">
-              Finny is Arriving Shortly, sign in to use.
-            </p>
-            <img
-              src={gatooGif}
-              alt="Finny arriving soon"
-              style={{ width: "96px", height: "96px", objectFit: "contain" }}
-            />
-            <div className="flex gap-2 mt-1">
-              <Link
-                to="/signin"
-                className="rounded-md px-4 py-2 font-semibold text-white text-center transition-opacity hover:opacity-90"
-                style={{ background: "var(--color-fin-accent, #f97316)" }}
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/signup"
-                className="rounded-md px-4 py-2 font-semibold text-center border transition-colors hover:bg-white/5"
+    const next = [...messages, { role: "user", content }];
+    setMessages(next);
+    setInput("");
+    setError("");
+    setLoading(true);
+
+    try {
+      const extras = await loadExtras().catch(() => ({ budgets: [], goals: [] }));
+      const context = buildFinnyContext({ user, transactions, currency, ...extras });
+
+      const res = await fetch("/api/finny", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token || ""}`,
+        },
+        body: JSON.stringify({ messages: next, context }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Finny couldn't respond. Please try again.");
+      setMessages([...next, { role: "assistant", content: data.reply }]);
+    } catch (err) {
+      setError(err.message || "Finny couldn't respond. Please try again.");
+    } finally {
+      setLoading(false);
+      inputRef.current?.focus();
+    }
+  }
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    send(input);
+  };
+
+  return (
+    <section
+      ref={panelRef}
+      role="dialog"
+      aria-label="Finny, FinBoard assistant"
+      className="fixed z-50 flex flex-col overflow-hidden inset-x-3 bottom-3 h-[min(560px,calc(100dvh-1.5rem))] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[380px] sm:h-[min(560px,calc(100dvh-2.5rem))] rounded-2xl"
+      style={{
+        background: "var(--color-fin-surface)",
+        border: "1px solid var(--color-fin-border)",
+        boxShadow: "0 20px 50px var(--color-fin-shadow)",
+        color: "var(--color-fin-text)",
+      }}
+    >
+      {/* Header */}
+      <header
+        className="flex items-center gap-3 px-4 py-3 shrink-0"
+        style={{ borderBottom: "1px solid var(--color-fin-border)" }}
+      >
+        <div
+          className="h-9 w-9 rounded-full flex items-center justify-center shrink-0"
+          style={{ background: "var(--color-fin-accent-soft)" }}
+        >
+          <img src={catIcon} alt="" className="h-6 w-6 object-contain" />
+        </div>
+        <div className="min-w-0 flex-1 leading-tight">
+          <h2 className="text-sm font-semibold">Finny</h2>
+          <p className="text-xs" style={{ color: "var(--color-fin-muted)" }}>
+            FinBoard assistant
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close chat"
+          className="h-8 w-8 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity"
+        >
+          <X size={18} />
+        </button>
+      </header>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3" aria-live="polite">
+        <Bubble role="assistant">{GREETING}</Bubble>
+
+        {messages.length === 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {SUGGESTIONS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => send(s)}
+                className="text-xs rounded-full px-3 py-1.5 transition-colors hover:brightness-110"
                 style={{
-                  borderColor: "var(--color-fin-accent, #f97316)",
-                  color: "var(--color-fin-accent, #f97316)",
+                  border: "1px solid var(--color-fin-border)",
+                  background: "var(--color-fin-surface-soft)",
+                  color: "var(--color-fin-text)",
                 }}
               >
-                Sign up
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center text-center gap-4 py-4">
-            <p className="font-medium">Finny is Arriving faster than u think :)</p>
-            <img
-              src={finnnGif}
-              alt="Finny"
-              style={{ width: "96px", height: "96px", objectFit: "contain" }}
-            />
+                {s}
+              </button>
+            ))}
           </div>
         )}
+
+        {messages.map((m, i) => (
+          <Bubble key={i} role={m.role}>
+            {m.content}
+          </Bubble>
+        ))}
+
+        {loading && (
+          <Bubble role="assistant">
+            <span className="inline-flex gap-1 items-center h-4" aria-label="Finny is typing">
+              {[0, 1, 2].map((d) => (
+                <span
+                  key={d}
+                  className="h-1.5 w-1.5 rounded-full animate-bounce"
+                  style={{ background: "var(--color-fin-muted)", animationDelay: `${d * 120}ms` }}
+                />
+              ))}
+            </span>
+          </Bubble>
+        )}
+
+        {error && (
+          <p
+            role="alert"
+            className="text-xs rounded-lg px-3 py-2"
+            style={{ background: "rgba(239, 68, 68, 0.12)", color: "#ef4444" }}
+          >
+            {error}
+          </p>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      {/* Input */}
+      <form
+        onSubmit={onSubmit}
+        className="flex items-center gap-2 px-3 py-3 shrink-0"
+        style={{ borderTop: "1px solid var(--color-fin-border)" }}
+      >
+        <input
+          ref={inputRef}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={MAX_INPUT}
+          placeholder="Ask about your finances"
+          aria-label="Message Finny"
+          className="flex-1 min-w-0 rounded-full px-4 py-2 text-sm outline-none"
+          style={{
+            background: "var(--color-fin-surface-soft)",
+            border: "1px solid var(--color-fin-border)",
+            color: "var(--color-fin-text)",
+          }}
+        />
+        <button
+          type="submit"
+          disabled={loading || !input.trim()}
+          aria-label="Send message"
+          className="h-9 w-9 rounded-full flex items-center justify-center shrink-0 transition-opacity disabled:opacity-40"
+          style={{ background: "var(--color-fin-accent)", color: "#fff" }}
+        >
+          <ArrowUp size={18} />
+        </button>
+      </form>
+      <p
+        className="text-[10px] text-center pb-2 -mt-1"
+        style={{ color: "var(--color-fin-muted)" }}
+      >
+        Chats aren't saved. Finny can make mistakes.
+      </p>
+    </section>
+  );
+}
+
+function Bubble({ role, children }) {
+  const mine = role === "user";
+  return (
+    <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+      <div
+        className="max-w-[85%] rounded-2xl px-3.5 py-2 text-sm whitespace-pre-wrap break-words"
+        style={
+          mine
+            ? { background: "var(--color-fin-accent)", color: "#fff", borderBottomRightRadius: 6 }
+            : {
+                background: "var(--color-fin-surface-soft)",
+                border: "1px solid var(--color-fin-border)",
+                color: "var(--color-fin-text)",
+                borderBottomLeftRadius: 6,
+              }
+        }
+      >
+        {children}
       </div>
     </div>
   );

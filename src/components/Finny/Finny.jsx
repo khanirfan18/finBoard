@@ -1,47 +1,35 @@
-import { useContext, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { DataContext } from "../../context/DataContext";
+import { useState } from "react";
+import { MessageCircle } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
-import FinnyPanel from "./FinnyPanel";
 import { shouldShowFinny } from "../../lib/finnyGating";
-import catIcon from "../../assets/icons8-cat-96.png";
-
-const HIDDEN_ON_PATHS = ["/"]; 
+import FinnyPanel from "./FinnyPanel";
 
 export default function Finny() {
-  const { transactions } = useContext(DataContext);
   const { user } = useAuth();
-  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
 
-  if (HIDDEN_ON_PATHS.includes(location.pathname)) {
-    return null;
-  }
-
-  if (!shouldShowFinny(transactions?.length)) {
-    return null;
-  }
+  // Signed-in users only. Signing out unmounts the panel and drops the chat.
+  if (!shouldShowFinny(user)) return null;
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-label="Open Finny"
-        className="fixed bottom-6 right-6 z-50 rounded-full shadow-lg flex items-center justify-center transition-opacity hover:opacity-90"
-        style={{
-          width: "64px",
-          height: "64px",
-          background: "#2b2b2b",
-        }}
-      >
-        <img
-          src={catIcon}
-          alt="Finny"
-          style={{ width: "44px", height: "44px", objectFit: "contain" }}
-        />
-      </button>
-      <FinnyPanel isOpen={isOpen} onClose={() => setIsOpen(false)} user={user} />
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label="Chat with Finny"
+          className="fixed z-40 bottom-5 right-5 h-14 w-14 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+          style={{
+            background:
+              "linear-gradient(135deg, var(--color-fin-accent) 0%, var(--color-fin-accent-strong) 100%)",
+            color: "#fff",
+            boxShadow: "0 8px 24px var(--color-fin-shadow-accent)",
+          }}
+        >
+          <MessageCircle size={26} strokeWidth={2} />
+        </button>
+      )}
+      {isOpen && <FinnyPanel onClose={() => setIsOpen(false)} user={user} />}
     </>
   );
 }
