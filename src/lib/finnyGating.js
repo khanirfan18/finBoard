@@ -1,9 +1,8 @@
-import { MIN_TRANSACTIONS_TO_SHOW } from './finnyConstants.js';
-
-export function shouldShowFinny(transactionCount) {
-  return (transactionCount || 0) > MIN_TRANSACTIONS_TO_SHOW;
-}
-
+// Finny is only available to signed-in users.
 export function isFinnyAuthorized(user) {
   return Boolean(user);
+}
+
+export function shouldShowFinny(user) {
+  return isFinnyAuthorized(user);
 }
