@@ -1,10 +1,3 @@
-// Vercel serverless function: POST /api/finny
-// Env vars (Vercel -> Project Settings -> Environment Variables):
-//   GEMINI_API_KEY   (required)  your Google Gemini API key
-//   GEMINI_MODEL     (optional)  defaults to gemini-2.5-flash
-// The Supabase URL / anon key are already set for the app (VITE_SUPABASE_*)
-// and are reused here to verify the caller is a signed-in user.
-
 const MAX_MESSAGES = 8;
 const MAX_MESSAGE_CHARS = 500;
 const MAX_CONTEXT_CHARS = 6000;
