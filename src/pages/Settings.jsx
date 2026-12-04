@@ -14,28 +14,28 @@ import { Database, Upload, PenLine, Coins, AlertTriangle, Trash2, CheckCircle2 }
 // REUSABLE SECTION COMPONENT
 // =========================
 const Section = ({ title, subtitle, icon: Icon, children, right, className = "" }) => (
-  <div className={`fin-card p-6 md:p-8 flex flex-col gap-6 ${className}`}>
+  <div className={`fin-card p-4 sm:p-6 md:p-8 flex flex-col gap-5 sm:gap-6 min-w-0 ${className}`}>
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3 sm:gap-4 min-w-0">
         {Icon && (
-          <div className="p-3 rounded-xl bg-[#111] border border-[#222] text-[#FF6B00]">
-            <Icon size={24} />
+          <div className="p-2.5 sm:p-3 rounded-xl bg-[#111] border border-[#222] text-[#FF6B00] shrink-0">
+            <Icon size={22} />
           </div>
         )}
-        <div className="space-y-1 mt-1">
-          <h2 className="text-xl font-black uppercase tracking-widest text-[#FF6B00]">
+        <div className="space-y-1 mt-0.5 min-w-0">
+          <h2 className="text-lg sm:text-xl font-black uppercase tracking-widest text-[#FF6B00]">
             {title}
           </h2>
           {subtitle && (
-            <p className="text-sm text-gray-400">
+            <p className="text-xs sm:text-sm text-gray-400">
               {subtitle}
             </p>
           )}
         </div>
       </div>
-      {right && <div>{right}</div>}
+      {right && <div className="shrink-0">{right}</div>}
     </div>
-    <div className="w-full">
+    <div className="w-full min-w-0">
       {children}
     </div>
   </div>

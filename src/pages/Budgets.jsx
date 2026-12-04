@@ -134,9 +134,9 @@ export default function Budgets() {
   };
 
   const panelCardClass =
-    "retro-card p-6 h-full flex flex-col animate-in fade-in duration-500 transition-all duration-300 hover:border-[#FF6B00]/20";
+    "retro-card p-4 sm:p-6 h-full flex flex-col animate-in fade-in duration-500 transition-all duration-300 hover:border-[#FF6B00]/20";
   const budgetCardClass =
-    "retro-card p-6 h-full min-h-[320px] flex flex-col animate-in fade-in duration-500 transition-all duration-300 hover:border-[#FF6B00]/20";
+    "retro-card p-4 sm:p-6 h-full min-h-[300px] sm:min-h-[320px] flex flex-col animate-in fade-in duration-500 transition-all duration-300 hover:border-[#FF6B00]/20";
 
   return transactions && categories.length > 0 ? (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -196,15 +196,15 @@ export default function Budgets() {
             {exceededCategories.map((item) => (
               <div
                 key={item.category}
-                className="flex items-center justify-between bg-[#111111] p-3 border border-[#1F1F1F]"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 bg-[#111111] p-3 rounded-lg border border-[#1F1F1F]"
               >
-                <span className="font-bold text-white uppercase tracking-wider">
+                <span className="font-bold text-white uppercase tracking-wider text-sm">
                   {item.category}
                 </span>
-                <span className="text-[#FF6B6B] font-black">
+                <span className="text-[#FF6B6B] font-black text-sm tabular-nums">
                   Over by {currency.symbol}
                   {item.over.toFixed(2)}
-                  <span className="text-gray-500 text-sm ml-2">
+                  <span className="text-gray-500 text-xs sm:text-sm ml-2 font-semibold">
                     ({currency.symbol}
                     {item.spent.toFixed(2)} / {currency.symbol}
                     {item.limit.toFixed(2)})
@@ -218,25 +218,25 @@ export default function Budgets() {
 
       {comparisonData.length > 0 && (
         <div className={panelCardClass}>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[#FF6B00] text-lg font-black uppercase tracking-widest">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 className="text-[#FF6B00] text-base sm:text-lg font-black uppercase tracking-widest">
               Budget vs Actual Spending
             </h2>
             <button
               onClick={resetBudgets}
-              className="text-xs text-gray-400 hover:text-[#FF6B6B] uppercase tracking-wider font-bold transition-colors"
+              className="text-xs text-gray-400 hover:text-[#FF6B6B] uppercase tracking-wider font-bold transition-colors self-start sm:self-auto"
             >
               Reset All Budgets
             </button>
           </div>
 
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={280}>
             <BarChart
               data={comparisonData}
-              margin={{ top: 20, right: 30, left: 0, bottom: 0 }}
+              margin={{ top: 12, right: 10, left: -14, bottom: 0 }}
             >
-              <XAxis dataKey="category" stroke="#666" tick={{ fill: "#888" }} />
-              <YAxis stroke="#666" tick={{ fill: "#888" }} />
+              <XAxis dataKey="category" stroke="#666" tick={{ fill: "#888", fontSize: 11 }} />
+              <YAxis stroke="#666" tick={{ fill: "#888", fontSize: 11 }} />
               <Tooltip
                 cursor={{ fill: "rgba(255, 255, 255, 0.05)" }}
                 contentStyle={{
@@ -348,13 +348,13 @@ export default function Budgets() {
       </div>
     </div>
   ) : (
-    <div className="flex flex-col items-center justify-center h-full min-h-[60vh]">
-      <div className="retro-card p-12 flex flex-col items-center max-w-md text-center border-[#FF6B6B]/20 animate-in fade-in zoom-in-95 duration-500 transition-all duration-300 hover:border-[#FF6B6B]/28">
-        <div className="w-16 h-16 bg-[#FF6B00]/10 flex items-center justify-center rounded-full mb-6 text-[#FF6B00]">
+    <div className="flex flex-col items-center justify-center min-h-[55vh] sm:min-h-[60vh]">
+      <div className="retro-card p-6 sm:p-12 flex flex-col items-center max-w-md w-full text-center border-[#FF6B6B]/20 animate-in fade-in zoom-in-95 duration-500 transition-all duration-300 hover:border-[#FF6B6B]/28">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#FF6B00]/10 flex items-center justify-center rounded-2xl mb-5 sm:mb-6 text-[#FF6B00]">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="32"
-            height="32"
+            width="30"
+            height="30"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -365,13 +365,13 @@ export default function Budgets() {
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
           </svg>
         </div>
-        <h2 className="text-2xl font-black tracking-wider text-white mb-2 uppercase">
+        <h2 className="text-xl sm:text-2xl font-black tracking-wider text-white mb-2 uppercase">
           No Budgets Yet
         </h2>
-        <p className="text-gray-400 mb-8 leading-relaxed min-h-[88px] flex items-center justify-center">
+        <p className="text-sm sm:text-base text-gray-400 mb-6 sm:mb-8 leading-relaxed">
           We need transaction data to compute categories so you can set budgets.
         </p>
-        <Link to="/settings" className="retro-btn">
+        <Link to="/settings" className="retro-btn w-full sm:w-auto text-center">
           Configure Settings
         </Link>
       </div>

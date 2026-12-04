@@ -10,12 +10,12 @@ export default function Layout() {
 
   return (
     <FinnyProvider>
-    <div className="drawer lg:drawer-open theme-shell h-screen overflow-hidden">
+    <div className="drawer lg:drawer-open theme-shell h-[100dvh] overflow-hidden">
       <input id="mobile-drawer" type="checkbox" className="drawer-toggle" />
-      <div className="drawer-content flex flex-col flex-1 h-screen overflow-hidden">
+      <div className="drawer-content flex flex-col flex-1 min-w-0 h-[100dvh] overflow-hidden">
         <Header />
         {authError && (
-          <div className="px-4 md:px-8 pt-4">
+          <div className="px-3 sm:px-5 md:px-8 pt-3 sm:pt-4">
             <div className="auth-alert auth-alert--error" role="alert" aria-live="polite">
               <span>⚠</span>
               <span>{authError}</span>
@@ -25,7 +25,7 @@ export default function Layout() {
             </div>
           </div>
         )}
-        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 md:p-8 pb-24 sm:pb-8">
           <Outlet />
         </main>
       </div> 

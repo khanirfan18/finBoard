@@ -46,9 +46,9 @@ function EditModal({ transaction, onSave, onClose }) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] grid place-items-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="retro-card p-6 md:p-8 max-w-md w-[calc(100%-2rem)] max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
-        <h3 className="text-xl font-black uppercase tracking-widest text-white mb-6">
+    <div className="fixed inset-0 z-[9999] grid place-items-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 p-4">
+      <div className="retro-card p-5 sm:p-8 max-w-md w-full max-h-[90dvh] overflow-y-auto animate-in zoom-in-95 duration-200">
+        <h3 className="text-lg sm:text-xl font-black uppercase tracking-widest text-white mb-5 sm:mb-6">
           Edit Transaction
         </h3>
 
@@ -110,14 +110,14 @@ function EditModal({ transaction, onSave, onClose }) {
           </div>
         </div>
 
-        <div className="flex justify-end gap-4 mt-8">
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-6 sm:mt-8">
           <button
             onClick={onClose}
-            className="px-6 py-3 border border-[#1F1F1F] text-gray-400 hover:text-white hover:border-gray-500 font-bold uppercase tracking-wider transition-colors"
+            className="px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg border border-[#1F1F1F] text-gray-400 hover:text-white hover:border-gray-500 font-bold uppercase tracking-wider text-xs sm:text-sm transition-colors"
           >
             Cancel
           </button>
-          <button onClick={handleSave} className="retro-btn">
+          <button onClick={handleSave} className="retro-btn text-xs sm:text-sm">
             Save Changes
           </button>
         </div>
@@ -342,14 +342,14 @@ export default function Transaction() {
       )}
 
       {/* Filter Panel */}
-      <div className="retro-card p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[#FF6B00] text-lg font-black uppercase tracking-widest">
+      <div className="retro-card p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <h2 className="text-[#FF6B00] text-base sm:text-lg font-black uppercase tracking-widest">
             Filters & Search
           </h2>
           <button
             onClick={clearFilters}
-            className="text-xs text-gray-400 hover:text-[#FF6B00] uppercase tracking-wider font-bold transition-colors"
+            className="text-xs text-gray-400 hover:text-[#FF6B00] uppercase tracking-wider font-bold transition-colors whitespace-nowrap"
           >
             Clear All
           </button>
@@ -463,23 +463,27 @@ export default function Transaction() {
       </div>
 
       {/* Transactions Table */}
-      <div className="retro-card overflow-x-auto">
-        <div className="flex justify-end items-center px-4 pt-4">
+      <div className="retro-card overflow-hidden">
+        <div className="flex flex-wrap justify-between items-center gap-3 px-4 py-3.5 border-b border-[#1F1F1F]">
+          <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
+            Ledger ({filteredTransactions.length})
+          </span>
           <button
             onClick={exportToCSV}
-            className="px-3 py-2 bg-[#FF6B00] text-[whitesmoke] text-sm font-bold rounded-md hover:opacity-90 transition"
+            className="px-3.5 py-2 bg-[#FF6B00] text-[whitesmoke] text-xs sm:text-sm font-bold rounded-lg hover:opacity-90 transition whitespace-nowrap"
           >
             Export CSV
           </button>
         </div>
+        <div className="overflow-x-auto">
         <table className="table w-full border-collapse">
           <thead>
-            <tr className="bg-[#111111] text-[#FF6B00] border-b border-[#1F1F1F] uppercase tracking-widest text-sm">
-              <th className="py-4 px-6 font-bold">Date</th>
-              <th className="py-4 px-6 font-bold">Description</th>
-              <th className="py-4 px-6 font-bold text-right">Amount</th>
-              <th className="py-4 px-6 font-bold">Category</th>
-              <th className="py-4 px-6 font-bold text-center">Actions</th>
+            <tr className="bg-[#111111] text-[#FF6B00] border-b border-[#1F1F1F] uppercase tracking-widest text-xs sm:text-sm">
+              <th className="py-3 px-3 sm:py-4 sm:px-6 font-bold">Date</th>
+              <th className="py-3 px-3 sm:py-4 sm:px-6 font-bold">Description</th>
+              <th className="py-3 px-3 sm:py-4 sm:px-6 font-bold text-right">Amount</th>
+              <th className="py-3 px-3 sm:py-4 sm:px-6 font-bold">Category</th>
+              <th className="py-3 px-3 sm:py-4 sm:px-6 font-bold text-center">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -490,15 +494,15 @@ export default function Transaction() {
                 key={globalIdx}
                 className="border-b border-[#1F1F1F]/50 hover:bg-[#1a1a1a] transition-colors"
               >
-                <td className="py-4 px-6 text-gray-400 whitespace-nowrap">{data.Date}</td>
+                <td className="py-3 px-3 sm:py-4 sm:px-6 text-gray-400 whitespace-nowrap text-xs sm:text-sm">{data.Date}</td>
                 <td
-                  className="py-4 px-6 font-medium max-w-sm truncate"
+                  className="py-3 px-3 sm:py-4 sm:px-6 font-medium max-w-[160px] sm:max-w-sm truncate text-xs sm:text-sm"
                   title={data.Description}
                 >
                   {data.Description}
                 </td>
                 <td
-                  className={`py-4 px-6 font-black text-right whitespace-nowrap ${
+                  className={`py-3 px-3 sm:py-4 sm:px-6 font-black text-right whitespace-nowrap tabular-nums text-xs sm:text-sm ${
                     Number(data.Amount) > 0 ? "text-[#00C49F]" : "text-white"
                   }`}
                 >
@@ -506,13 +510,13 @@ export default function Transaction() {
                   {data.Currency?.symbol || currency.symbol}
                   {Math.abs(Number(data.Amount)).toFixed(2)}
                 </td>
-                <td className="py-4 px-6">
-                  <span className="bg-[#1F1F1F] text-gray-300 px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-sm border border-[#2a2a2a] flex items-center gap-2 w-fit">
+                <td className="py-3 px-3 sm:py-4 sm:px-6">
+                  <span className="bg-[#1F1F1F] text-gray-300 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-sm border border-[#2a2a2a] flex items-center gap-1.5 sm:gap-2 w-fit whitespace-nowrap">
                     <span>{categoryIcons[data.category] || categoryIcons[categorize(data.Description)] || "📌"}</span>
                     {data.category || categorize(data.Description)}
                   </span>
                 </td>
-                <td className="py-4 px-6">
+                <td className="py-3 px-3 sm:py-4 sm:px-6">
                   <div className="flex items-center justify-center gap-2">
                     <button
                       onClick={() => handleEdit(globalIdx)}
@@ -534,25 +538,26 @@ export default function Transaction() {
             )})}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between retro-card p-4">
+        <div className="flex items-center justify-between gap-2 retro-card p-3 sm:p-4">
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage === 1}
-            className="px-4 py-2 bg-[#1F1F1F] text-gray-300 font-bold uppercase tracking-wider rounded-sm border border-[#2a2a2a] hover:border-[#FF6B00] hover:text-[#FF6B00] transition-colors disabled:opacity-50 disabled:pointer-events-none"
+            className="px-3 py-2 sm:px-4 bg-[#1F1F1F] text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wider rounded-lg border border-[#2a2a2a] hover:border-[#FF6B00] hover:text-[#FF6B00] transition-colors disabled:opacity-50 disabled:pointer-events-none"
           >
             Previous
           </button>
-          <div className="text-sm font-bold text-gray-400 uppercase tracking-widest">
+          <div className="text-xs sm:text-sm font-bold text-gray-400 uppercase tracking-widest text-center">
             Page <span className="text-[#FF6B00]">{currentPage}</span> of {totalPages}
           </div>
           <button
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
-            className="px-4 py-2 bg-[#1F1F1F] text-gray-300 font-bold uppercase tracking-wider rounded-sm border border-[#2a2a2a] hover:border-[#FF6B00] hover:text-[#FF6B00] transition-colors disabled:opacity-50 disabled:pointer-events-none"
+            className="px-3 py-2 sm:px-4 bg-[#1F1F1F] text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wider rounded-lg border border-[#2a2a2a] hover:border-[#FF6B00] hover:text-[#FF6B00] transition-colors disabled:opacity-50 disabled:pointer-events-none"
           >
             Next
           </button>
@@ -560,13 +565,13 @@ export default function Transaction() {
       )}
     </div>
   ) : (
-    <div className="flex flex-col items-center justify-center h-full min-h-[60vh]">
-      <div className="retro-card p-12 flex flex-col items-center max-w-md text-center border-[#FF6B00]/20 animate-in fade-in zoom-in-95 duration-500 transition-all duration-300 hover:border-[#FF6B00]/28">
-        <div className="w-16 h-16 bg-[#FF6B00]/10 flex items-center justify-center rounded-full mb-6 text-[#FF6B00]">
+    <div className="flex flex-col items-center justify-center min-h-[55vh] sm:min-h-[60vh]">
+      <div className="retro-card p-6 sm:p-12 flex flex-col items-center max-w-md w-full text-center border-[#FF6B00]/20 animate-in fade-in zoom-in-95 duration-500 transition-all duration-300 hover:border-[#FF6B00]/28">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#FF6B00]/10 flex items-center justify-center rounded-2xl mb-5 sm:mb-6 text-[#FF6B00]">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="32"
-            height="32"
+            width="30"
+            height="30"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -582,13 +587,13 @@ export default function Transaction() {
             <line x1="3" y1="18" x2="3.01" y2="18"></line>
           </svg>
         </div>
-        <h2 className="text-2xl font-black tracking-wider text-white mb-2 uppercase">
+        <h2 className="text-xl sm:text-2xl font-black tracking-wider text-white mb-2 uppercase">
           No Transactions
         </h2>
-       <p className="text-gray-400 mb-8 leading-relaxed min-h-[96px] flex items-center">
+       <p className="text-sm sm:text-base text-gray-400 mb-6 sm:mb-8 leading-relaxed">
         No transactions found. Upload your data to view the history.
        </p>
-        <Link to="/settings" className="retro-btn">
+        <Link to="/settings" className="retro-btn w-full sm:w-auto text-center">
           Configure Settings
         </Link>
       </div>

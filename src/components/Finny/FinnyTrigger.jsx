@@ -18,14 +18,15 @@ export default function FinnyTrigger() {
       aria-expanded={open}
       aria-haspopup="dialog"
       id="finny-trigger"
-      className="flex items-center gap-2 h-9 px-2 lg:px-3 rounded-full text-sm font-semibold transition-colors"
+      className="flex items-center gap-1.5 sm:gap-2 h-8 sm:h-9 px-2.5 lg:px-3 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 whitespace-nowrap"
       style={{
         background: open ? "var(--color-fin-accent-soft)" : "var(--color-fin-surface-soft)",
-        border: `1px solid ${open ? "var(--color-fin-accent)" : "var(--color-fin-border)"}`,
+        border: `1px solid ${open ? "var(--color-fin-accent)" : "color-mix(in srgb, var(--color-fin-accent) 28%, var(--color-fin-border))"}`,
         color: "var(--color-fin-text)",
+        boxShadow: open ? "0 0 16px -4px var(--color-fin-shadow-accent)" : "none",
       }}
     >
-      <img src={catIcon} alt="" className="h-5 w-5 object-contain" />
+      <img src={catIcon} alt="" className="h-4 w-4 sm:h-5 sm:w-5 object-contain" />
       <span className="hidden lg:inline">Ask Finny</span>
     </button>
   );

@@ -202,36 +202,37 @@ export default function HelpCenter() {
     });
   }, [searchQuery]);
   return (
-    <main className="p-4 md:p-8 space-y-6">
-      <section className="theme-card p-6 rounded-2xl">
+    <div className="max-w-5xl mx-auto space-y-6">
+      <section className="theme-card p-4 sm:p-6 rounded-2xl">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-3">
-              <HelpCircle className="text-[var(--color-fin-accent)]" />
-              <h1 className="text-2xl font-bold text-[var(--color-fin-text)]">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3">
+              <HelpCircle className="text-[var(--color-fin-accent)] shrink-0" />
+              <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-fin-text)]">
                 Help Center / User Guide
               </h1>
             </div>
-            <p className="text-[var(--color-fin-muted)]">
+            <p className="text-sm sm:text-base text-[var(--color-fin-muted)]">
               Learn how to use FinBoard with beginner-friendly guides, real
               annotated screenshots, highlighted UI elements, arrows, and
               step-by-step visual walkthroughs.
             </p>
           </div>
 
-         <label
-className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm text-[var(--color-fin-muted)]"  style={{ borderColor: "var(--color-fin-border)" }}
->
-  <Search size={16} />
-  <input
-    type="search"
-    value={searchQuery}
-    onChange={(event) => setSearchQuery(event.target.value)}
-    placeholder="Search Help Center guides..."
-    aria-label="Search Help Center guides"
-    className="w-full min-w-[220px] bg-transparent outline-none text-[var(--color-fin-text)] placeholder:text-[var(--color-fin-muted)]"
-  />
-</label>
+          <label
+            className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm text-[var(--color-fin-muted)] w-full md:w-64 shrink-0"
+            style={{ borderColor: "var(--color-fin-border)" }}
+          >
+            <Search size={16} className="shrink-0" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search Help Center guides..."
+              aria-label="Search Help Center guides"
+              className="w-full min-w-0 bg-transparent outline-none text-[var(--color-fin-text)] placeholder:text-[var(--color-fin-muted)]"
+            />
+          </label>
         </div>
       </section>
 
@@ -240,14 +241,14 @@ className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm text-[var
   filteredGuides.map((guide, index) => (
           <details
             key={guide.title}
-            className="theme-card rounded-2xl p-5 group"
+            className="theme-card rounded-2xl p-4 sm:p-5 group"
           >
-            <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold text-[var(--color-fin-text)]">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold text-sm sm:text-base text-[var(--color-fin-text)]">
               <span>
                 {index + 1}. {guide.title}
               </span>
               <ChevronDown
-                className="transition-transform group-open:rotate-180"
+                className="transition-transform group-open:rotate-180 shrink-0"
                 size={18}
               />
             </summary>
@@ -277,6 +278,6 @@ className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm text-[var
   </div>
 )}
       </section>
-    </main>
+    </div>
   );
 }
