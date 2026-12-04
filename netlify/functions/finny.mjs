@@ -1,3 +1,10 @@
+// Netlify Function: POST /api/finny  (routed via netlify.toml)
+// Env vars (Netlify -> Site configuration -> Environment variables):
+//   GROQ_API_KEY   (required)  your Groq API key
+//   GROQ_MODEL     (optional)  defaults to openai/gpt-oss-20b
+// VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (already set for the app) are
+// reused to verify the caller is a signed-in user.
+
 const MAX_MESSAGES = 8;
 const MAX_MESSAGE_CHARS = 500;
 const MAX_CONTEXT_CHARS = 6000;
@@ -21,8 +28,11 @@ STYLE
 - Friendly and direct. No emojis. No filler like "Great question".
 - For how-to questions give numbered steps using exact FinBoard labels.`;
 
-function bad(res, status, error) {
-  return res.status(status).json({ error });
+function json(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
 }
 
 async function verifyUser(token) {
@@ -41,33 +51,29 @@ async function verifyUser(token) {
   }
 }
 
-export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") return bad(res, 405, "Method not allowed");
+export default async function handler(req) {
+  if (req.method !== "POST") return json(405, { error: "Method not allowed" });
 
   const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) return bad(res, 500, "Finny is not configured.");
+  if (!apiKey) return json(500, { error: "Finny is not configured." });
 
-  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!token) return bad(res, 401, "Please sign in to chat with Finny.");
+  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) return json(401, { error: "Please sign in to chat with Finny." });
   const user = await verifyUser(token);
-  if (!user) return bad(res, 401, "Please sign in to chat with Finny.");
+  if (!user) return json(401, { error: "Please sign in to chat with Finny." });
 
-  let body = req.body;
-  if (typeof body === "string") {
-    try { body = JSON.parse(body); } catch { body = null; }
-  }
+  let body = null;
+  try { body = await req.json(); } catch { /* handled below */ }
   const incoming = Array.isArray(body?.messages) ? body.messages : [];
 
-  // Keep only well-formed turns, trim, cap length and count.
-  let turns = incoming
+  const turns = incoming
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
     .map((m) => ({ role: m.role, content: m.content.trim().slice(0, MAX_MESSAGE_CHARS) }))
     .filter((m) => m.content)
     .slice(-MAX_MESSAGES);
   while (turns.length && turns[0].role !== "user") turns.shift();
   if (!turns.length || turns[turns.length - 1].role !== "user") {
-    return bad(res, 400, "Ask Finny a question to get started.");
+    return json(400, { error: "Ask Finny a question to get started." });
   }
 
   const context = typeof body?.context === "string" ? body.context.slice(0, MAX_CONTEXT_CHARS) : "";
@@ -78,10 +84,7 @@ export default async function handler(req, res) {
   try {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model,
         messages: [{ role: "system", content: systemText }, ...turns],
@@ -95,16 +98,15 @@ export default async function handler(req, res) {
     });
 
     if (!r.ok) {
-      if (r.status === 429) return bad(res, 429, "Finny is busy right now. Try again in a moment.");
-      return bad(res, 502, "Finny couldn't respond. Please try again.");
+      if (r.status === 429) return json(429, { error: "Finny is busy right now. Try again in a moment." });
+      return json(502, { error: "Finny couldn't respond. Please try again." });
     }
 
     const data = await r.json();
     const reply = (data?.choices?.[0]?.message?.content || "").trim();
-
-    if (!reply) return bad(res, 502, "Finny couldn't respond. Please try again.");
-    return res.status(200).json({ reply });
+    if (!reply) return json(502, { error: "Finny couldn't respond. Please try again." });
+    return json(200, { reply });
   } catch {
-    return bad(res, 502, "Finny couldn't respond. Please try again.");
+    return json(502, { error: "Finny couldn't respond. Please try again." });
   }
 }

@@ -1,3 +1,15 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+# Must stay above the catch-all so /api/finny reaches the function
+# instead of being rewritten to index.html.
+[[redirects]]
+  from = "/api/finny"
+  to = "/.netlify/functions/finny"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

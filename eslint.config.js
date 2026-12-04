@@ -28,7 +28,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['api/**/*.js', 'test/**/*.js'],
+    files: ['netlify/**/*.{js,mjs}', 'test/**/*.js'],
     languageOptions: { globals: globals.node },
   },
 ])
