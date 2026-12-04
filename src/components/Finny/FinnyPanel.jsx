@@ -94,12 +94,13 @@ export default function FinnyPanel({ onClose, user }) {
       ref={panelRef}
       role="dialog"
       aria-label="Finny, FinBoard assistant"
-      className="fixed z-50 flex flex-col overflow-hidden inset-x-3 bottom-3 h-[min(560px,calc(100dvh-1.5rem))] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[380px] sm:h-[min(560px,calc(100dvh-2.5rem))] rounded-2xl"
+      className="fixed z-[60] flex flex-col overflow-hidden inset-x-0 bottom-0 top-16 rounded-t-2xl sm:inset-x-auto sm:top-[4.5rem] sm:bottom-auto sm:right-6 sm:w-[380px] sm:h-[min(540px,calc(100dvh-11.5rem))] sm:rounded-2xl"
       style={{
         background: "var(--color-fin-surface)",
         border: "1px solid var(--color-fin-border)",
         boxShadow: "0 20px 50px var(--color-fin-shadow)",
         color: "var(--color-fin-text)",
+        paddingBottom: "env(safe-area-inset-bottom, 0px)",
       }}
     >
       {/* Header */}
@@ -198,7 +199,7 @@ export default function FinnyPanel({ onClose, user }) {
           maxLength={MAX_INPUT}
           placeholder="Ask about your finances"
           aria-label="Message Finny"
-          className="flex-1 min-w-0 rounded-full px-4 py-2 text-sm outline-none"
+          className="flex-1 min-w-0 rounded-full px-4 py-2 text-base sm:text-sm outline-none"
           style={{
             background: "var(--color-fin-surface-soft)",
             border: "1px solid var(--color-fin-border)",

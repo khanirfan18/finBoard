@@ -3,11 +3,13 @@ import Sidebar from "./Sidebar";
 import { Outlet } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import Finny from "../Finny/Finny";
+import { FinnyProvider } from "../../context/FinnyContext";
 
 export default function Layout() {
   const { authError, clearAuthError } = useAuth();
 
   return (
+    <FinnyProvider>
     <div className="drawer lg:drawer-open theme-shell h-screen overflow-hidden">
       <input id="mobile-drawer" type="checkbox" className="drawer-toggle" />
       <div className="drawer-content flex flex-col flex-1 h-screen overflow-hidden">
@@ -33,6 +35,7 @@ export default function Layout() {
         </div>
       <Finny />
     </div>
+    </FinnyProvider>
   );
 }
 

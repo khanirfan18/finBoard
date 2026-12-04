@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import { useState, useRef, useEffect } from "react";
 import { LogOut, ChevronDown, User, Settings } from "lucide-react";
+import FinnyTrigger from "../Finny/FinnyTrigger";
 
 function GuestAuthButtons({ onSignIn, onSignUp }) {
   return (
@@ -220,6 +221,7 @@ export default function Header() {
 
       {/* Mutually exclusive: guests see Sign in/up; signed-in users see one profile menu */}
       <div className="flex items-center gap-3 relative ml-auto" ref={dropdownRef}>
+        <FinnyTrigger />
         {!user ? (
           <GuestAuthButtons
             onSignIn={() => navigate("/signin")}
