@@ -94,54 +94,65 @@ export default function FinnyPanel({ onClose, user }) {
       ref={panelRef}
       role="dialog"
       aria-label="Finny, FinBoard assistant"
-      className="fixed z-[60] flex flex-col overflow-hidden inset-x-0 bottom-0 top-16 rounded-t-2xl sm:inset-x-auto sm:top-[4.5rem] sm:bottom-auto sm:right-6 sm:w-[380px] sm:h-[min(540px,calc(100dvh-11.5rem))] sm:rounded-2xl"
+      className="fixed z-[60] flex flex-col overflow-hidden top-[4.25rem] right-3 w-[min(320px,calc(100vw-1.5rem))] h-[min(370px,54dvh)] rounded-2xl sm:top-[4.5rem] sm:right-5 sm:w-[340px] sm:h-[min(450px,calc(100dvh-7rem))] animate-in"
       style={{
         background: "var(--color-fin-surface)",
-        border: "1px solid var(--color-fin-border)",
-        boxShadow: "0 20px 50px var(--color-fin-shadow)",
+        border: "1px solid color-mix(in srgb, var(--color-fin-accent) 30%, var(--color-fin-border))",
+        boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55), 0 0 28px -10px var(--color-fin-shadow-accent)",
         color: "var(--color-fin-text)",
-        paddingBottom: "env(safe-area-inset-bottom, 0px)",
       }}
     >
       {/* Header */}
       <header
-        className="flex items-center gap-3 px-4 py-3 shrink-0"
-        style={{ borderBottom: "1px solid var(--color-fin-border)" }}
+        className="flex items-center gap-2.5 px-3.5 py-2.5 shrink-0"
+        style={{
+          borderBottom: "1px solid var(--color-fin-border)",
+          background:
+            "linear-gradient(90deg, var(--color-fin-accent-soft) 0%, transparent 70%)",
+        }}
       >
         <div
-          className="h-9 w-9 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: "var(--color-fin-accent-soft)" }}
+          className="h-8 w-8 rounded-full flex items-center justify-center shrink-0"
+          style={{
+            background: "var(--color-fin-accent-soft)",
+            border: "1px solid color-mix(in srgb, var(--color-fin-accent) 35%, transparent)",
+          }}
         >
-          <img src={catIcon} alt="" className="h-6 w-6 object-contain" />
+          <img src={catIcon} alt="" className="h-5 w-5 object-contain" />
         </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <h2 className="text-sm font-semibold">Finny</h2>
-          <p className="text-xs" style={{ color: "var(--color-fin-muted)" }}>
-            FinBoard assistant
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-xs sm:text-sm font-bold">Finny</h2>
+            <span className="rounded-full bg-[#FF6B00]/15 border border-[#FF6B00]/30 px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-wider text-[#FF6B00]">
+              AI
+            </span>
+          </div>
+          <p className="text-[11px]" style={{ color: "var(--color-fin-muted)" }}>
+            FinBoard copilot
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close chat"
-          className="h-8 w-8 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity"
+          className="h-7 w-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity"
         >
-          <X size={18} />
+          <X size={16} />
         </button>
       </header>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3" aria-live="polite">
+      <div className="flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-2.5" aria-live="polite">
         <Bubble role="assistant">{GREETING}</Bubble>
 
         {messages.length === 0 && (
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
             {SUGGESTIONS.map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => send(s)}
-                className="text-xs rounded-full px-3 py-1.5 transition-colors hover:brightness-110"
+                className="text-[11px] rounded-full px-2.5 py-1 transition-colors hover:border-[#FF6B00]/60"
                 style={{
                   border: "1px solid var(--color-fin-border)",
                   background: "var(--color-fin-surface-soft)",
@@ -189,7 +200,7 @@ export default function FinnyPanel({ onClose, user }) {
       {/* Input */}
       <form
         onSubmit={onSubmit}
-        className="flex items-center gap-2 px-3 py-3 shrink-0"
+        className="flex items-center gap-2 px-2.5 py-2 shrink-0"
         style={{ borderTop: "1px solid var(--color-fin-border)" }}
       >
         <input
@@ -199,7 +210,7 @@ export default function FinnyPanel({ onClose, user }) {
           maxLength={MAX_INPUT}
           placeholder="Ask about your finances"
           aria-label="Message Finny"
-          className="flex-1 min-w-0 rounded-full px-4 py-2 text-base sm:text-sm outline-none"
+          className="flex-1 min-w-0 rounded-full px-3.5 py-1.5 text-base sm:text-sm outline-none"
           style={{
             background: "var(--color-fin-surface-soft)",
             border: "1px solid var(--color-fin-border)",
@@ -210,14 +221,14 @@ export default function FinnyPanel({ onClose, user }) {
           type="submit"
           disabled={loading || !input.trim()}
           aria-label="Send message"
-          className="h-9 w-9 rounded-full flex items-center justify-center shrink-0 transition-opacity disabled:opacity-40"
+          className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 transition-opacity disabled:opacity-40"
           style={{ background: "var(--color-fin-accent)", color: "#fff" }}
         >
-          <ArrowUp size={18} />
+          <ArrowUp size={16} />
         </button>
       </form>
       <p
-        className="text-[10px] text-center pb-2 -mt-1"
+        className="text-[10px] text-center pb-1.5 -mt-0.5 px-2"
         style={{ color: "var(--color-fin-muted)" }}
       >
         Chats aren't saved. Finny can make mistakes.
@@ -231,7 +242,7 @@ function Bubble({ role, children }) {
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div
-        className="max-w-[85%] rounded-2xl px-3.5 py-2 text-sm whitespace-pre-wrap break-words"
+        className="max-w-[85%] rounded-2xl px-3 py-1.5 text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap break-words"
         style={
           mine
             ? { background: "var(--color-fin-accent)", color: "#fff", borderBottomRightRadius: 6 }

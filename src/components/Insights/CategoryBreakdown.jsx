@@ -77,25 +77,25 @@ export default function CategoryBreakdown({ transactions }) {
   const categories = getCategoryStats();
 
   return (
-    <div className="theme-panel rounded-xl p-6 h-full">
-      <div className="mb-6">
+    <div className="theme-panel rounded-xl p-4 sm:p-6 h-full">
+      <div className="mb-5 sm:mb-6">
         <h3 className="text-base font-bold text-white mb-1">Full Category Breakdown</h3>
         <p className="text-xs text-zinc-500">Ranked contribution distribution analysis</p>
       </div>
 
-      <div className="space-y-5 max-h-[340px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
+      <div className="space-y-4 sm:space-y-5 max-h-[340px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
         {categories.length === 0 ? (
           <p className="text-xs text-zinc-500 py-4 text-center">No expenditure metrics discovered.</p>
         ) : (
           categories.map((item, idx) => (
             <div key={idx} className="space-y-1.5">
-              <div className="flex justify-between text-xs font-medium">
-                <div className="flex items-center space-x-2">
-                  <span className="text-zinc-600 font-mono w-4">{idx + 1}</span>
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                  <span className="text-zinc-300 font-medium">{item.displayLabel}</span>
+              <div className="flex justify-between gap-2 text-xs font-medium">
+                <div className="flex items-center space-x-2 min-w-0">
+                  <span className="text-zinc-600 font-mono w-4 shrink-0">{idx + 1}</span>
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                  <span className="text-zinc-300 font-medium truncate">{item.displayLabel}</span>
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 shrink-0 tabular-nums">
                   <span className="text-white font-semibold">₹{item.amount.toFixed(2)}</span>
                   <span className="text-zinc-500 text-[10px] font-mono">{item.percentage}%</span>
                 </div>

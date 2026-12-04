@@ -124,14 +124,14 @@ import { User, Mail, Calendar, TrendingUp, TrendingDown, PiggyBank, Receipt, Pen
         <div className="max-w-2xl mx-auto flex flex-col gap-6 pb-8">
 
             {/* Profile Hero Card */}
-            <div className="theme-card p-6 relative overflow-hidden">
+            <div className="theme-card p-5 sm:p-6 relative overflow-hidden">
                 <div className="absolute top-0 left-0 right-0 h-20 opacity-20"
                     style={{ background: "linear-gradient(135deg, var(--color-fin-accent), transparent)" }} />
 
-                <div className="relative flex items-center gap-5">
+                <div className="relative flex flex-col sm:flex-row items-center text-center sm:text-left gap-4 sm:gap-5">
                     {/* Avatar with upload */}
                     <div className="relative shrink-0 group">
-                        <div className="w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center text-2xl font-bold text-white"
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center text-xl sm:text-2xl font-bold text-white"
                             style={{ background: "linear-gradient(135deg, var(--color-fin-accent), #f97316)" }}>
                             {avatarUrl
                                 ? <img src={avatarUrl} alt="avatar" className="w-full h-full object-cover" />
@@ -150,10 +150,10 @@ import { User, Mail, Calendar, TrendingUp, TrendingDown, PiggyBank, Receipt, Pen
                         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
                     </div>
 
-                    <div className="flex flex-col gap-2 min-w-0 flex-1">
+                    <div className="flex flex-col gap-1.5 sm:gap-2 min-w-0 w-full flex-1 items-center sm:items-start">
                         {/* Editable Name */}
                         {editing ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 w-full">
                                 <input
                                     value={editValue}
                                     onChange={e => setEditValue(e.target.value)}
@@ -169,21 +169,21 @@ import { User, Mail, Calendar, TrendingUp, TrendingDown, PiggyBank, Receipt, Pen
                                 </button>
                             </div>
                         ) : (
-                            <div className="flex items-center gap-2">
-                                <h2 className="text-xl font-bold text-[var(--color-fin-text)]">{displayName}</h2>
+                            <div className="flex items-center justify-center sm:justify-start gap-2 max-w-full">
+                                <h2 className="text-lg sm:text-xl font-bold text-[var(--color-fin-text)] truncate">{displayName}</h2>
                                 <button onClick={() => { setEditing(true); setEditValue(displayName); }}
-                                    className="p-1 rounded-lg text-[var(--color-fin-muted)] hover:text-[var(--color-fin-accent)] hover:bg-[var(--color-fin-accent)]/10 transition-colors">
+                                    className="p-1 rounded-lg text-[var(--color-fin-muted)] hover:text-[var(--color-fin-accent)] hover:bg-[var(--color-fin-accent)]/10 transition-colors shrink-0">
                                     <Pencil size={13} />
                                 </button>
                             </div>
                         )}
 
-                        <div className="flex items-center gap-2 text-sm text-[var(--color-fin-muted)]">
-                            <Mail size={13} />
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-[var(--color-fin-muted)] max-w-full">
+                            <Mail size={13} className="shrink-0" />
                             <span className="truncate">{displayEmail}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-[var(--color-fin-muted)]">
-                            <Calendar size={13} />
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-[var(--color-fin-muted)]">
+                            <Calendar size={13} className="shrink-0" />
                             <span>Member since {memberSince}</span>
                         </div>
                     </div>
@@ -195,18 +195,21 @@ import { User, Mail, Calendar, TrendingUp, TrendingDown, PiggyBank, Receipt, Pen
                 <h3 className="text-xs font-semibold text-[var(--color-fin-muted)] mb-3 uppercase tracking-widest px-1">
                     Financial Summary
                 </h3>
-                <div className="grid grid-cols-2 gap-3">
-                    {stats.map(({ label, value, icon: Icon, color, bg }) => (
-                        <div key={label} className={`theme-card p-4 flex flex-col gap-3 ${bg}`}>
-                            <div className="flex items-center justify-between">
-                                <p className="text-xs text-[var(--color-fin-muted)]">{label}</p>
-                                <div className={`p-1.5 rounded-lg ${bg}`}>
-                                    <Icon size={14} className={color} />
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                    {stats.map((stat) => {
+                        const StatIcon = stat.icon;
+                        return (
+                        <div key={stat.label} className={`theme-card p-3.5 sm:p-4 flex flex-col gap-2.5 sm:gap-3 min-w-0 ${stat.bg}`}>
+                            <div className="flex items-center justify-between gap-2">
+                                <p className="text-[11px] sm:text-xs text-[var(--color-fin-muted)] truncate">{stat.label}</p>
+                                <div className={`p-1.5 rounded-lg shrink-0 ${stat.bg}`}>
+                                    <StatIcon size={14} className={stat.color} />
                                 </div>
                             </div>
-                            <p className={`text-xl font-bold ${color}`}>{value}</p>
+                            <p className={`text-base sm:text-xl font-bold tabular-nums truncate ${stat.color}`}>{stat.value}</p>
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
 
@@ -220,17 +223,20 @@ import { User, Mail, Calendar, TrendingUp, TrendingDown, PiggyBank, Receipt, Pen
                         { label: "Display Name", value: displayName, icon: User },
                         { label: "Email Address", value: displayEmail, icon: Mail },
                         { label: "Member Since", value: memberSince, icon: Calendar },
-                    ].map(({ label, value, icon: Icon }) => (
-                        <div key={label} className="flex items-center gap-4 px-5 py-4">
-                            <div className="p-2 rounded-lg bg-[var(--color-fin-accent)]/10">
-                                <Icon size={15} className="text-[var(--color-fin-accent)]" />
+                    ].map((row) => {
+                        const RowIcon = row.icon;
+                        return (
+                        <div key={row.label} className="flex items-center gap-3.5 sm:gap-4 px-4 sm:px-5 py-3.5 sm:py-4">
+                            <div className="p-2 rounded-lg bg-[var(--color-fin-accent)]/10 shrink-0">
+                                <RowIcon size={15} className="text-[var(--color-fin-accent)]" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-[var(--color-fin-muted)]">{label}</p>
-                                <p className="text-sm font-medium text-[var(--color-fin-text)] truncate">{value}</p>
+                                <p className="text-xs text-[var(--color-fin-muted)]">{row.label}</p>
+                                <p className="text-sm font-medium text-[var(--color-fin-text)] truncate">{row.value}</p>
                             </div>
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
             {/* Export Data */}
@@ -238,18 +244,20 @@ import { User, Mail, Calendar, TrendingUp, TrendingDown, PiggyBank, Receipt, Pen
                 <h3 className="text-xs font-semibold text-[var(--color-fin-muted)] mb-3 uppercase tracking-widest px-1">
                     Data
                 </h3>
-                <div className="theme-card p-5">
-                    <div className="flex items-center gap-4">
-                        <div className="p-2.5 rounded-xl bg-[var(--color-fin-accent)]/10">
-                            <Download size={18} className="text-[var(--color-fin-accent)]" />
-                        </div>
-                        <div className="flex-1">
-                            <p className="text-sm font-semibold text-[var(--color-fin-text)]">Export Transactions</p>
-                            <p className="text-xs text-[var(--color-fin-muted)] mt-0.5">Download all your transactions as a CSV file</p>
+                <div className="theme-card p-4 sm:p-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                        <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                            <div className="p-2.5 rounded-xl bg-[var(--color-fin-accent)]/10 shrink-0">
+                                <Download size={18} className="text-[var(--color-fin-accent)]" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[var(--color-fin-text)]">Export Transactions</p>
+                                <p className="text-xs text-[var(--color-fin-muted)] mt-0.5">Download all your transactions as a CSV file</p>
+                            </div>
                         </div>
                         <button
                             onClick={handleExportCSV}
-                            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white transition-all"
+                            className="flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold text-white transition-all w-full sm:w-auto shrink-0"
                             style={{ background: "linear-gradient(135deg, var(--color-fin-accent), #f97316)" }}
                         >
                             <Download size={13} />
@@ -263,17 +271,19 @@ import { User, Mail, Calendar, TrendingUp, TrendingDown, PiggyBank, Receipt, Pen
                 <h3 className="text-xs font-semibold text-red-400 mb-3 uppercase tracking-widest px-1">
                     Danger Zone
                 </h3>
-                <div className="theme-card p-5 border border-red-400/20">
-                    <div className="flex items-center gap-4">
-                        <div className="p-2.5 rounded-xl bg-red-400/10">
-                            <LogOut size={18} className="text-red-400" />
-                        </div>
-                        <div className="flex-1">
-                            <p className="text-sm font-semibold text-[var(--color-fin-text)]">Sign Out</p>
-                            <p className="text-xs text-[var(--color-fin-muted)] mt-0.5">Sign out from your current session</p>
+                <div className="theme-card p-4 sm:p-5 border border-red-400/20">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                        <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                            <div className="p-2.5 rounded-xl bg-red-400/10 shrink-0">
+                                <LogOut size={18} className="text-red-400" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[var(--color-fin-text)]">Sign Out</p>
+                                <p className="text-xs text-[var(--color-fin-muted)] mt-0.5">Sign out from your current session</p>
+                            </div>
                         </div>
                         <button
-                            onClick={async () => { await signOut(); navigate("/signin"); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-500 hover:bg-red-600 transition-all"
+                            onClick={async () => { await signOut(); navigate("/signin"); }} className="flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold text-white bg-red-500 hover:bg-red-600 transition-all w-full sm:w-auto shrink-0"
                         >
                             <LogOut size={13} />
                             Sign Out

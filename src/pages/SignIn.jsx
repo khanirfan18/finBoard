@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import ForgotPassword from './ForgotPassword';
 import { Eye, EyeOff, Mail, Lock, LogIn, Loader2 } from 'lucide-react';
+import { FinnyAuthTeaser } from '../components/Finny/FinnyTeaser';
 
 function getPostAuthPath(location) {
   const from = location.state?.from;
@@ -144,6 +145,8 @@ export default function SignIn() {
           <h1 className="auth-title">Welcome back</h1>
           <p className="auth-subtitle">Sign in to your account to continue</p>
         </div>
+
+        <FinnyAuthTeaser mode="signin" />
 
         {showPremiumUpsell && (
           <div

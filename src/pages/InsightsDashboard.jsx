@@ -9,13 +9,13 @@ export default function InsightsDashboard() {
 
   if (!transactions || transactions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full min-h-[60vh] animate-in fade-in duration-500">
-        <div className="retro-card p-12 flex flex-col items-center max-w-md text-center border-[#FF6B00]/20 transition-all duration-300 hover:border-[#FF6B00]/28">
-          <div className="w-16 h-16 bg-[#FF6B00]/10 flex items-center justify-center rounded-full mb-6 text-[#FF6B00]">
+      <div className="flex flex-col items-center justify-center min-h-[55vh] sm:min-h-[60vh] animate-in fade-in duration-500">
+        <div className="retro-card p-6 sm:p-12 flex flex-col items-center max-w-md w-full text-center border-[#FF6B00]/20 transition-all duration-300 hover:border-[#FF6B00]/28">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#FF6B00]/10 flex items-center justify-center rounded-2xl mb-5 sm:mb-6 text-[#FF6B00]">
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="32"
-              height="32"
+              width="30"
+              height="30"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -28,13 +28,13 @@ export default function InsightsDashboard() {
               <line x1="6" y1="20" x2="6" y2="14"></line>
             </svg>
           </div>
-          <h2 className="text-2xl font-black tracking-wider text-white mb-2 uppercase">
+          <h2 className="text-xl sm:text-2xl font-black tracking-wider text-white mb-2 uppercase">
             No Insights Found
           </h2>
-          <p className="text-gray-400 mb-8 leading-relaxed min-h-[96px] flex items-center">
+          <p className="text-sm sm:text-base text-gray-400 mb-6 sm:mb-8 leading-relaxed">
              Your insights playground is empty. Head over to settings to upload your transaction history or load demo data.
           </p>
-          <Link to="/settings" className="retro-btn">
+          <Link to="/settings" className="retro-btn w-full sm:w-auto text-center">
             Configure Settings
           </Link>
         </div>

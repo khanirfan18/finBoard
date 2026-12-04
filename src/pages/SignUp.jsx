@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { Eye, EyeOff, Mail, Lock, User, UserPlus, Loader2 } from 'lucide-react';
+import { FinnyAuthTeaser } from '../components/Finny/FinnyTeaser';
 
 function getPostAuthPath(location) {
   const from = location.state?.from;
@@ -178,6 +179,8 @@ export default function SignUp() {
           <h1 className="auth-title">Create your account</h1>
           <p className="auth-subtitle">Start managing your finances today</p>
         </div>
+
+        <FinnyAuthTeaser mode="signup" />
 
         {showPremiumUpsell && (
           <div

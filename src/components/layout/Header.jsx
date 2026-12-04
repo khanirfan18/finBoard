@@ -1,16 +1,29 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import { useState, useRef, useEffect } from "react";
-import { LogOut, ChevronDown, User, Settings } from "lucide-react";
+import { LogOut, ChevronDown, User, Settings, Sparkles } from "lucide-react";
 import FinnyTrigger from "../Finny/FinnyTrigger";
 
 function GuestAuthButtons({ onSignIn, onSignUp }) {
   return (
     <>
+      <Link
+        to="/signin"
+        className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+        style={{
+          background: "var(--color-fin-accent-soft)",
+          border: "1px solid color-mix(in srgb, var(--color-fin-accent) 32%, transparent)",
+          color: "var(--color-fin-text)",
+        }}
+        title="Finny AI is finally here — sign in to chat"
+      >
+        <Sparkles size={12} className="text-[#FF6B00]" />
+        <span>Finny AI</span>
+      </Link>
       <button
         type="button"
         onClick={onSignIn}
-        className="text-sm font-semibold text-[var(--color-fin-muted)] hover:text-[var(--color-fin-text)] transition-colors px-2 py-1.5"
+        className="text-xs sm:text-sm font-semibold text-[var(--color-fin-muted)] hover:text-[var(--color-fin-text)] transition-colors px-2 py-1.5 whitespace-nowrap shrink-0"
         id="guest-signin-btn"
       >
         Sign in
@@ -18,7 +31,7 @@ function GuestAuthButtons({ onSignIn, onSignUp }) {
       <button
         type="button"
         onClick={onSignUp}
-        className="text-sm font-bold px-3 py-1.5 rounded-lg text-[var(--color-fin-text)] transition-colors"
+        className="text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-lg text-[var(--color-fin-text)] transition-colors whitespace-nowrap shrink-0"
         style={{
           background: "var(--color-fin-accent-soft)",
           border: "1px solid color-mix(in srgb, var(--color-fin-accent) 35%, transparent)",
@@ -164,11 +177,13 @@ export default function Header() {
     const path = location.pathname;
     if (path === "/" || path === "/dashboard") return "Your financial overview";
     if (path === "/budgets") return "Track your spending limits";
+    if (path === "/goals") return "Track your savings targets";
     if (path === "/transaction") return "All your transactions";
     if (path === "/insights") return "Spending analytics";
     if (path === "/settings") return "Configure your preferences";
     if (path === "/profile") return "View and manage your profile";
     if (path === "/preferences") return "Customize your experience";
+    if (path === "/help") return "Guides & walkthroughs";
     return "";
   };
 
@@ -184,14 +199,15 @@ export default function Header() {
 
   return (
     <header
-      className="theme-header h-16 flex items-center px-4 md:px-8 shrink-0 gap-4 w-full z-40"
+      className="theme-header h-16 flex items-center px-3 sm:px-5 md:px-8 shrink-0 gap-2 sm:gap-4 w-full z-40"
       style={{
-        backdropFilter: "blur(12px)",
+        backdropFilter: "blur(14px)",
       }}
     >
       <label
         htmlFor="mobile-drawer"
-        className="theme-icon-button p-2 cursor-pointer rounded-lg transition-colors lg:hidden"
+        className="theme-icon-button p-1.5 sm:p-2 cursor-pointer rounded-lg transition-colors lg:hidden shrink-0"
+        aria-label="Open navigation menu"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -210,17 +226,17 @@ export default function Header() {
         </svg>
       </label>
 
-      <div className="flex flex-col">
-        <h1 className="text-base font-bold text-[var(--color-fin-text)] tracking-wide leading-tight">
+      <div className="flex flex-col min-w-0">
+        <h1 className="text-sm sm:text-base font-bold text-[var(--color-fin-text)] tracking-wide leading-tight truncate">
           {getPageTitle()}
         </h1>
-        <p className="text-xs text-[var(--color-fin-muted)] leading-tight">
+        <p className="hidden sm:block text-xs text-[var(--color-fin-muted)] leading-tight truncate">
           {getPageSubtitle()}
         </p>
       </div>
 
       {/* Mutually exclusive: guests see Sign in/up; signed-in users see one profile menu */}
-      <div className="flex items-center gap-3 relative ml-auto" ref={dropdownRef}>
+      <div className="flex items-center gap-1.5 sm:gap-3 relative ml-auto shrink-0" ref={dropdownRef}>
         <FinnyTrigger />
         {!user ? (
           <GuestAuthButtons
