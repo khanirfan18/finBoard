@@ -1,9 +1,8 @@
+
+
 <div align="center">
-<img width="1774" height="692" alt="updated" src="https://github.com/user-attachments/assets/3038edbc-399c-44e4-98ee-2c466805744b" />
+<img width="512" height="512" alt="finboard" src="https://github.com/user-attachments/assets/67d8aca6-9a53-4807-ad34-976deb97dcb6" />
 
-
-
-# FinBoard
 
 A personal finance dashboard for budgeting, transaction tracking, and financial insights. Track your spending, your way - free to start, with more unlocked once you create an account :)
 
